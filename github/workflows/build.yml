@@ -1,0 +1,39 @@
+
+name: Build THE LAST NIGHT
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        run: |
+          npm init -y
+          npm install electron electron-builder
+
+      - name: Criar aplicativo
+        run: |
+          npm pkg set main=main.js
+          npm pkg set scripts.build="electron-builder"
+          npm pkg set build.appId="com.thelastnight.game"
+          npm pkg set build.productName="THE LAST NIGHT"
+          npm pkg set build.win.target=nsis
+          npm run build
+        shell: pwsh
+
+      - name: Disponibilizar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-NIGHT-Windows
+          path: dist/*.exe
